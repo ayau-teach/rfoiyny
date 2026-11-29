@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Модульді Квадрат Теңдеулер — Миға шабуыл (8.2.2.5)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Жарқын мультяшный стиль және жирный шрифттер */
+        * {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #FF6B6B;
+            background-image: 
+                radial-gradient(#EE5253 3px, transparent 3px),
+                radial-gradient(#FFDE59 2.5px, transparent 2.5px);
+            background-size: 38px 38px;
+            background-position: 0 0, 19px 19px;
+            overflow-x: hidden;
+        }
+
+        .cartoon-card {
+            background: #FFFFFF;
+            border: 5px solid #1E293B;
+            border-radius: 30px;
+            box-shadow: 0 10px 0 #1E293B;
+        }
+
+        .cartoon-pill {
+            border: 4px solid #1E293B;
+            border-radius: 20px;
+            box-shadow: 0 5px 0 #1E293B;
+        }
+
+        .cartoon-btn {
+            border: 4px solid #1E293B;
+            border-radius: 22px;
+            box-shadow: 0 7px 0 #1E293B;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s;
+            cursor: pointer;
+        }
+
+        .cartoon-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 0 #1E293B;
+        }
+
+        .cartoon-btn:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #1E293B;
+        }
+
+        .cartoon-btn:disabled {
+            cursor: default;
+        }
+
+        .text-outline {
+            text-shadow: 
+                -2px -2px 0 #1E293B,  
+                 2px -2px 0 #1E293B,
+                -2px  2px 0 #1E293B,
+                 2px  2px 0 #1E293B,
+                 0px  4px 0 #1E293B;
+        }
+
+        @keyframes popBounce {
+            0% { transform: scale(0.8); opacity: 0; }
+            75% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop {
+            animation: popBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shakeWiggle {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-6px) rotate(-2deg); }
+            50% { transform: translateX(6px) rotate(2deg); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .animate-shake {
+            animation: shakeWiggle 0.4s ease-in-out;
+        }
+
+        @keyframes floatPulse {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .animate-float {
+            animation: floatPulse 2.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-screen flex flex-col justify-between p-2 sm:p-4 box-border">
+
+    <!-- ЖОҒАРҒЫ ПАНЕЛЬ (HEADER) -->
+    <header class="cartoon-card bg-[#FFDE59] px-4 py-2.5 sm:py-3 mb-3 flex flex-wrap items-center justify-between gap-2 max-w-6xl w-full mx-auto">
+        <div class="flex items-center gap-3">
+            <div class="bg-[#38BDF8] text-slate-900 border-4 border-slate-900 rounded-2xl px-2.5 h-11 sm:h-12 flex items-center justify-center text-base sm:text-xl shadow-[0_4px_0_#1e293b]">
+                8.2.2.5
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-3xl text-white text-outline tracking-wide leading-none">
+                    МИҒА ШАБУЫЛ: МОДУЛЬДІ ТЕҢДЕУЛЕР!
+                </h1>
+                <p class="text-xs sm:text-base text-slate-900 mt-1">
+                    |ax² + bx| + c = 0 және ax² + b|x| + c = 0 — Логика мен жылдамдық! ⚡
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Ереже анықтамалығы -->
+            <button onclick="toggleFormulaModal(true)" class="cartoon-btn bg-[#A855F7] text-white px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base flex items-center gap-1.5">
+                📖 Ережелер
+            </button>
+
+            <!-- Ұпай -->
+            <div class="cartoon-pill bg-white px-3 py-1.5 flex items-center gap-1.5">
+                <span class="text-xl">⭐</span>
+                <span id="scoreDisplay" class="text-lg sm:text-2xl text-slate-900">0</span>
+            </div>
+
+            <!-- Толық экран -->
+            <button onclick="toggleFullScreen()" title="Толық экран" class="cartoon-btn bg-[#4ADE80] text-slate-900 px-3 py-1.5 text-base sm:text-lg hidden md:block">
+                ⛶
+            </button>
+        </div>
+    </header>
+
+    <!-- НЕГІЗГІ ОЙЫН АЛАҢЫ -->
+    <main id="gameArea" class="flex-1 flex flex-col justify-center max-w-6xl w-full mx-auto">
+        
+        <!-- Сұрақ саны, Таймер жолағы -->
+        <div class="flex items-center justify-between gap-3 mb-3 px-1">
+            <div class="cartoon-pill bg-[#FEF08A] px-4 py-1.5 text-sm sm:text-lg text-slate-900">
+                Жаттығу: <span id="qCounter" class="text-rose-600">1 / 10</span>
+            </div>
+        </div>
+
+        <!-- ТАПСЫРМА КАРТОЧКАСЫ -->
+        <div id="questionCard" class="cartoon-card bg-white p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center animate-pop">
+            
+            <!-- Сол жақ: Жарқын Математикалық Карточка (5 баған) -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center bg-[#E0F2FE] border-4 border-slate-900 rounded-3xl p-4 sm:p-5 relative min-h-[220px] sm:min-h-[270px]">
+                <span id="topicBadge" class="absolute top-3 left-3 bg-[#FFDE59] border-3 border-slate-900 rounded-xl px-3 py-0.5 text-xs sm:text-sm text-slate-900 shadow-[0_3px_0_#1e293b]">
+                    1-түрі: |ax² + bx| + c = 0
+                </span>
+
+                <div id="visualBox" class="w-full flex flex-col items-center justify-center text-center animate-float mt-5">
+                    <!-- JS арқылы жарқын теңдеу мен көмекші карточка салынады -->
+                </div>
+            </div>
+
+            <!-- Оң жақ: Сұрақ және 4 Жауап батырмасы (7 баған) -->
+            <div class="lg:col-span-7 flex flex-col justify-between h-full space-y-4">
+                
+                <!-- Сұрақ блогы -->
+                <div class="bg-[#FEF9C3] border-4 border-slate-900 rounded-2xl p-4 shadow-[0_5px_0_#1e293b]">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="bg-[#F43F5E] text-white border-3 border-slate-900 rounded-xl px-3 py-0.5 text-xs sm:text-sm">
+                            🧠 МИҒА ШАБУЫЛ
+                        </span>
+                        <span id="hintLabel" class="text-xs sm:text-sm text-blue-700">
+                            💡 Модуль қасиетін қолдан!
+                        </span>
+                    </div>
+                    <h2 id="questionTitle" class="text-lg sm:text-2xl text-slate-900 leading-snug">
+                        Сұрақ жүктелуде...
+                    </h2>
+                </div>
+
+                <!-- Жауап нұсқалары -->
+                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- JS арқылы толтырылады -->
+                </div>
+
+                <!-- Түсіндірме және Келесі батырмасы -->
+                <div id="feedbackBanner" class="hidden rounded-2xl border-4 border-slate-900 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop">
+                    <div class="flex items-start gap-3">
+                        <span id="fbEmoji" class="text-3xl sm:text-4xl">🎉</span>
+                        <div>
+                            <div id="fbHeading" class="text-base sm:text-xl text-slate-900">Керемет!</div>
+                            <p id="fbExplain" class="text-xs sm:text-base text-slate-800 leading-snug mt-0.5">
+                                Түсіндірме...
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="goNextQuestion()" class="cartoon-btn bg-[#FFDE59] hover:bg-[#FACC15] text-slate-900 px-6 py-3 text-base sm:text-lg shrink-0 w-full sm:w-auto">
+                        Келесі ➡️
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ҚОРЫТЫНДЫ ЭКРАН (VICTORY SCREEN) -->
+    <section id="resultScreen" class="hidden flex-1 flex items-center justify-center max-w-2xl w-full mx-auto">
+        <div class="cartoon-card bg-[#FFDE59] p-6 sm:p-8 text-center w-full animate-pop">
+            <div class="text-7xl mb-3 animate-bounce">🏆</div>
+            <h2 class="text-3xl sm:text-4xl text-white text-outline mb-2">
+                МИҒА ШАБУЫЛ АЯҚТАЛДЫ!
+            </h2>
+            <p id="resultMessage" class="text-base sm:text-xl text-slate-900 mb-6 bg-white/90 border-3 border-slate-900 rounded-2xl p-3">
+                Сен 8.2.2.5 мақсаты бойынша модульді квадрат теңдеулерді тамаша меңгердің!
+            </p>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="cartoon-pill bg-white p-4">
+                    <div class="text-xs sm:text-sm text-slate-500">ЖИНАҒАН ҰПАЙ</div>
+                    <div id="finalScore" class="text-3xl sm:text-4xl text-rose-600 mt-1">100 ⭐</div>
+                </div>
+                <div class="cartoon-pill bg-white p-4">
+                    <div class="text-xs sm:text-sm text-slate-500">ДҰРЫС ЖАУАП</div>
+                    <div id="finalCorrect" class="text-3xl sm:text-4xl text-green-600 mt-1">10 / 10</div>
+                </div>
+            </div>
+
+            <button onclick="restartQuiz()" class="cartoon-btn bg-[#4ADE80] hover:bg-[#22C55E] text-slate-900 text-xl sm:text-2xl py-4 px-8 w-full">
+                🔄 Қайта ойнау!
+            </button>
+        </div>
+    </section>
+
+    <!-- ЕРЕЖЕЛЕР МОДАЛЬДІ ТЕРЕЗЕСІ (8.2.2.5) -->
+    <div id="formulaModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="cartoon-card bg-[#FFFBEB] max-w-2xl w-full p-5 sm:p-6 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl sm:text-3xl text-slate-900 flex items-center gap-2">
+                    <span>📐</span> 8.2.2.5 Шешу Алгоритмдері
+                </h3>
+                <button onclick="toggleFormulaModal(false)" class="cartoon-btn bg-[#FB7185] text-white w-10 h-10 flex items-center justify-center text-xl">
+                    ✖
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-900">
+                <!-- 1-түрі -->
+                <div class="bg-[#DBEAFE] border-4 border-slate-900 rounded-2xl p-4 shadow-[0_4px_0_#1e293b]">
+                    <div class="inline-block bg-[#2563EB] text-white border-2 border-slate-900 rounded-xl px-3 py-0.5 text-xs sm:text-sm mb-2">
+                        1-ТҮРІ: |ax² + bx| + c = 0  ⇒  |ax² + bx| = −c
+                    </div>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>Егер оң жағы <b>теріс</b> болса (|...| = −5) ⇒ <b>Түбірі жоқ (Ø)</b>!</li>
+                        <li>Егер оң жағы <b>нөл</b> болса (|...| = 0) ⇒ <b>ax² + bx = 0</b>.</li>
+                        <li>Егер оң жағы <b>оң</b> болса (|...| = k &gt; 0) ⇒ Екі теңдеуге бөлеміз: <b>ax² + bx = k</b> және <b>ax² + bx = −k</b>!</li>
+                    </ul>
+                </div>
+
+                <!-- 2-түрі -->
+                <div class="bg-[#FCE7F3] border-4 border-slate-900 rounded-2xl p-4 shadow-[0_4px_0_#1e293b]">
+                    <div class="inline-block bg-[#DB2777] text-white border-2 border-slate-900 rounded-xl px-3 py-0.5 text-xs sm:text-sm mb-2">
+                        2-ТҮРІ: ax² + b|x| + c = 0 (Жаңа айнымалы енгізу)
+                    </div>
+                    <p class="leading-relaxed">
+                        <b>x² = |x|²</b> қасиетін қолданамыз! <b>|x| = t (t ≥ 0)</b> деп белгілеп, <b>at² + bt + c = 0</b> квадрат теңдеуін шешеміз.<br>
+                        ⚠️ Тек <b>t ≥ 0</b> болатын түбірлерді аламыз! Егер t &gt; 0 болса, <b>x = ±t</b> екі түбір береді!
+                    </p>
+                </div>
+
+                <!-- Қосымша формулалар: Дискриминант және Виет -->
+                <div class="bg-[#DCFCE7] border-4 border-slate-900 rounded-2xl p-4 shadow-[0_4px_0_#1e293b]">
+                    <div class="inline-block bg-[#16A34A] text-white border-2 border-slate-900 rounded-xl px-3 py-0.5 text-xs sm:text-sm mb-2">
+                        ⚡ КӨМЕКШІ ФОРМУЛАЛАР (Дискриминант & Виет)
+                    </div>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><b>Дискриминант:</b> D = b² − 4ac (D &gt; 0 болса — 2 түбір, D = 0 — 1 түбір, D &lt; 0 — түбірі жоқ).</li>
+                        <li><b>Виет теоремасы (t² + pt + q = 0):</b> t₁ + t₂ = −p және t₁ · t₂ = q.</li>
+                        <li><b>Толымсыз теңдеу:</b> at² + bt = 0 ⇒ t(at + b) = 0 (t₁ = 0).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button onclick="toggleFormulaModal(false)" class="cartoon-btn bg-[#FFDE59] text-slate-900 text-lg sm:text-xl py-3 w-full mt-5">
+                Түсіндім, шабуылға! ⚡
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================================
+        // 1. 8.2.2.5 ОҚУ МАҚСАТЫ БОЙЫНША 10 ЖЕҢІЛ ЖӘНЕ ТЕОРИЯЛЫҚ ЖАТТЫҒУ
+        // ==========================================================
+        const QUIZ_DATA = [
+            {
+                topic: "1-қадам • Теория (Модуль қасиеті)",
+                hint: "|A| әрқашан ≥ 0",
+                expr: "|x² − 3x| = −5",
+                subNote: "Модуль теріс санға тең бола ма?",
+                cardBg: "bg-[#FBCFE8]",
+                q: "Теориялық сұрақ: |x² − 3x| + 5 = 0 теңдеуінің неше түбірі бар?",
+                options: [
+                    "Түбірі жоқ (Ø)",
+                    "1 түбірі бар",
+                    "2 түбірі бар",
+                    "4 түбірі бар"
+                ],
+                correct: 0,
+                explain: "Модуль ешқашан теріс санға тең болмайды! |x² − 3x| = −5 теңдеуінің шешімі жоқ (Ø)!"
+            },
+            {
+                topic: "2-қадам • Дискриминант формуласы",
+                hint: "D = b² − 4ac",
+                expr: "t² − 5t + 4 = 0",
+                subNote: "|x| = t алмастыруынан кейін",
+                cardBg: "bg-[#FEF08A]",
+                q: "x² − 5|x| + 4 = 0 теңдеуінде |x| = t деп алсақ, t² − 5t + 4 = 0 теңдеуінің дискриминанты (D) неге тең?",
+                options: [
+                    "D = 9",
+                    "D = 41",
+                    "D = −9",
+                    "D = 25"
+                ],
+                correct: 0,
+                explain: "Дискриминант формуласы: D = b² − 4ac = (−5)² − 4 · 1 · 4 = 25 − 16 = 9 (9 > 0, демек 2 оң түбір бар)!"
+            },
+            {
+                topic: "3-қадам • Толымсыз квадрат теңдеу",
+                hint: "Ортақ көбейткішті жақша сыртына шығар",
+                expr: "|x² − 4x| = 0",
+                subNote: "x² − 4x = 0",
+                cardBg: "bg-[#A7F3D0]",
+                q: "|x² − 4x| = 0 толымсыз квадрат теңдеуінің түбірлерін тап!",
+                options: [
+                    "x = 0; 4",
+                    "x = ±4",
+                    "x = 0; −4",
+                    "x = 2; −2"
+                ],
+                correct: 0,
+                explain: "Толымсыз квадрат теңдеу: x² − 4x = 0 ⇒ x(x − 4) = 0 ⇒ x₁ = 0, x₂ = 4!"
+            },
+            {
+                topic: "4-қадам • Виет теоремасы",
+                hint: "t₁ + t₂ = −p, t₁ · t₂ = q",
+                expr: "x² − 6|x| + 8 = 0",
+                subNote: "t² − 6t + 8 = 0",
+                cardBg: "bg-[#BAE6FD]",
+                q: "Виет теоремасын қолдан! t² − 6t + 8 = 0 теңдеуінің түбірлері қандай?",
+                options: [
+                    "t₁ = 2; t₂ = 4",
+                    "t₁ = −2; t₂ = −4",
+                    "t₁ = 1; t₂ = 8",
+                    "t₁ = −1; t₂ = −8"
+                ],
+                correct: 0,
+                explain: "Виет теоремасы бойынша: t₁ + t₂ = 6 және t₁ · t₂ = 8. Бұл сандар: t₁ = 2 және t₂ = 4!"
+            },
+            {
+                topic: "5-қадам • Толымсыз теңдеу (ax² + c = 0)",
+                hint: "|x|² = 9",
+                expr: "x² − 9 = 0  және  |x|² − 9 = 0",
+                subNote: "|x| = 3",
+                cardBg: "bg-[#FED7AA]",
+                q: "|x|² − 9 = 0 толымсыз квадрат теңдеуінің түбірлерін тап!",
+                options: [
+                    "x = 3 (тек 1 түбір)",
+                    "x = ±3 (екі түбір: 3 және −3)",
+                    "x = ±9",
+                    "Түбірі жоқ"
+                ],
+                correct: 1,
+                explain: "|x|² = 9 ⇒ |x| = 3. Модулі 3-ке тең екі сан бар: x₁ = 3 және x₂ = −3!"
+            },
+            {
+                topic: "6-қадам • Теория (Дискриминант D < 0)",
+                hint: "D = b² − 4ac теріс болса...",
+                expr: "t² + 2t + 5 = 0",
+                subNote: "x² + 2|x| + 5 = 0 теңдеуі",
+                cardBg: "bg-[#DDD6FE]",
+                q: "Теориялық сұрақ: Егер дискриминант D < 0 болса, квадрат теңдеудің неше нақты түбірі болады?",
+                options: [
+                    "2 түбірі болады",
+                    "1 түбірі болады",
+                    "Нақты түбірі жоқ (0 түбір)",
+                    "4 түбірі болады"
+                ],
+                correct: 2,
+                explain: "Есте сақта! D < 0 болғанда квадрат теңдеудің нақты түбірі болмайды. Сондықтан x² + 2|x| + 5 = 0 теңдеуінің де түбірі жоқ!"
+            },
+            {
+                topic: "7-қадам • Виет теоремасы + Модуль",
+                hint: "Алдымен t₁, t₂ тап, сосын x = ±t",
+                expr: "x² − 4|x| + 3 = 0",
+                subNote: "t² − 4t + 3 = 0 ⇒ t₁ = 1, t₂ = 3",
+                cardBg: "bg-[#BAE6FD]",
+                q: "x² − 4|x| + 3 = 0 теңдеуінің барлық түбірлерін тап! (t₁ = 1, t₂ = 3)",
+                options: [
+                    "x = 1; 3",
+                    "x = ±1; ±3 (4 түбір)",
+                    "x = −1; −3",
+                    "x = 0; 4"
+                ],
+                correct: 1,
+                explain: "Виет бойынша t₁ = 1, t₂ = 3. Екеуі де оң! Демек |x| = 1 ⇒ x = ±1 және |x| = 3 ⇒ x = ±3!"
+            },
+            {
+                topic: "8-қадам • Толымсыз теңдеу (ax² + b|x| = 0)",
+                hint: "|x| ортақ көбейткішін шығар!",
+                expr: "x² − 7|x| = 0",
+                subNote: "|x|(|x| − 7) = 0",
+                cardBg: "bg-[#A7F3D0]",
+                q: "x² − 7|x| = 0 толымсыз модульді теңдеуінің неше түбірі бар?",
+                options: [
+                    "2 түбір: 0 және 7",
+                    "3 түбір: 0; 7; −7",
+                    "2 түбір: 7 және −7",
+                    "1 түбір: 0"
+                ],
+                correct: 1,
+                explain: "|x|(|x| − 7) = 0 ⇒ |x| = 0 (бұл x = 0) және |x| = 7 (бұл x = 7 және x = −7). Барлығы 3 түбір!"
+            },
+            {
+                topic: "9-қадам • 1-түрі: Модульді ашу (Оң сан)",
+                hint: "|A| = 1 ⇒ A = 1 немесе A = −1",
+                expr: "|x² − 2x| = 1",
+                subNote: "Екі теңдеуге жіктеледі",
+                cardBg: "bg-[#FEF08A]",
+                q: "|x² − 2x| − 1 = 0 теңдеуін шешу үшін қандай екі квадрат теңдеу құрамыз?",
+                options: [
+                    "x² − 2x = 1  және  x² − 2x = −1",
+                    "x² − 2x = 1  және  x² + 2x = 1",
+                    "Тек x² − 2x = 1",
+                    "x² − 2x = 0  және  x = 1"
+                ],
+                correct: 0,
+                explain: "|x² − 2x| = 1 болғандықтан, модуль ішіндегі өрнек +1-ге немесе −1-ге тең болады!"
+            },
+            {
+                topic: "10-қадам • Виет теоремасы (Теріс t тұзағы)",
+                hint: "t₁ · t₂ = −5, t₁ + t₂ = 4",
+                expr: "x² − 4|x| − 5 = 0",
+                subNote: "t² − 4t − 5 = 0 ⇒ t₁ = 5, t₂ = −1",
+                cardBg: "bg-[#FBCFE8]",
+                q: "x² − 4|x| − 5 = 0 теңдеуінде t₁ = 5, t₂ = −1 шықты. Теңдеудің жауабы қандай?",
+                options: [
+                    "x = ±5; ±1",
+                    "x = ±5 (себебі |x| = −1 болмайды)",
+                    "x = 5; −1",
+                    "Түбірі жоқ"
+                ],
+                correct: 1,
+                explain: "Жарайсың! Виет бойынша t₁ = 5, t₂ = −1. Бірақ |x| теріс (−1) бола алмайды! Сондықтан тек |x| = 5 ⇒ x = ±5!"
+            }
+        ];
+
+        // ==========================================================
+        // 2. ОЙЫН АЙНЫМАЛЫЛАРЫ ЖӘНЕ ДЫБЫС ЭФФЕКТІЛЕРІ
+        // ==========================================================
+        let currentIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let isLocked = false;
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    osc.frequency.setValueAtTime(783.99, now + 0.16);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.linearRampToValueAtTime(125, now + 0.25);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            } catch (e) {}
+        }
+
+        // ==========================================================
+        // 3. СҰРАҚТАРДЫ ЖҮКТЕУ ЖӘНЕ ТЕКСЕРУ
+        // ==========================================================
+        function loadQuestion(idx) {
+            isLocked = false;
+            const item = QUIZ_DATA[idx];
+
+            document.getElementById('qCounter').textContent = `${idx + 1} / ${QUIZ_DATA.length}`;
+            document.getElementById('topicBadge').textContent = item.topic;
+            document.getElementById('hintLabel').textContent = `💡 ${item.hint}`;
+            document.getElementById('questionTitle').textContent = item.q;
+            document.getElementById('feedbackBanner').classList.add('hidden');
+
+            // Сол жақтағы жарқын теңдеу карточкасы
+            const visualBox = document.getElementById('visualBox');
+            visualBox.innerHTML = `
+                <div class="${item.cardBg} border-4 border-slate-900 rounded-3xl px-5 py-6 shadow-[0_7px_0_#1e293b] w-full">
+                    <div class="text-xs sm:text-sm text-slate-700 uppercase tracking-wider mb-2">БЕРІЛГЕН ТЕҢДЕУ:</div>
+                    <div class="text-2xl sm:text-4xl text-slate-900 tracking-wide break-words">
+                        ${item.expr}
+                    </div>
+                </div>
+                <div class="mt-4 bg-white border-3 border-slate-900 rounded-2xl px-4 py-2 text-sm sm:text-base text-rose-600 shadow-[0_4px_0_#1e293b]">
+                    🔑 ${item.subNote}
+                </div>
+            `;
+
+            // Карточка анимациясы
+            const card = document.getElementById('questionCard');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth;
+            card.classList.add('animate-pop');
+
+            // Жауап батырмалары
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+
+            const colors = ['bg-[#BAE6FD]', 'bg-[#FBCFE8]', 'bg-[#DDD6FE]', 'bg-[#FED7AA]'];
+            const letters = ['A', 'B', 'C', 'D'];
+
+            item.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = `cartoon-btn ${colors[i]} text-slate-900 p-3.5 sm:p-4 text-left text-base sm:text-lg flex items-center gap-3`;
+                btn.innerHTML = `
+                    <span class="bg-white border-3 border-slate-900 rounded-xl w-9 h-9 flex items-center justify-center shrink-0 text-lg shadow-[0_3px_0_#1e293b]">
+                        ${letters[i]}
+                    </span>
+                    <span class="leading-snug">${opt}</span>
+                `;
+                btn.onclick = () => checkAnswer(i, btn);
+                grid.appendChild(btn);
+            });
+
+        }
+
+        function checkAnswer(chosenIdx, btnElement) {
+            if (isLocked) return;
+            isLocked = true;
+
+            const item = QUIZ_DATA[currentIndex];
+            const buttons = document.getElementById('optionsGrid').querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (chosenIdx === item.correct) {
+                playSound('correct');
+                correctAnswers++;
+                const bonus = 10;
+                score += bonus;
+                document.getElementById('scoreDisplay').textContent = score;
+
+                btnElement.className = "cartoon-btn bg-[#4ADE80] text-slate-900 p-3.5 sm:p-4 text-left text-base sm:text-lg flex items-center gap-3 scale-[1.03]";
+                showFeedback(true, `🎉 ТАМАША! (+${bonus} ұпай)`, item.explain);
+            } else {
+                playSound('wrong');
+                btnElement.className = "cartoon-btn bg-[#FB7185] text-white p-3.5 sm:p-4 text-left text-base sm:text-lg flex items-center gap-3 animate-shake";
+                buttons[item.correct].className = "cartoon-btn bg-[#4ADE80] text-slate-900 p-3.5 sm:p-4 text-left text-base sm:text-lg flex items-center gap-3";
+                showFeedback(false, "❌ Қате жауап!", item.explain);
+            }
+        }
+
+        function showFeedback(isRight, title, explain) {
+            const banner = document.getElementById('feedbackBanner');
+            banner.classList.remove('hidden', 'bg-[#DCFCE7]', 'bg-[#FFE4E6]');
+            banner.classList.add(isRight ? 'bg-[#DCFCE7]' : 'bg-[#FFE4E6]');
+
+            document.getElementById('fbEmoji').textContent = isRight ? '🌟' : '💡';
+            document.getElementById('fbHeading').textContent = title;
+            document.getElementById('fbExplain').textContent = explain;
+        }
+
+        function goNextQuestion() {
+            currentIndex++;
+            if (currentIndex < QUIZ_DATA.length) {
+                loadQuestion(currentIndex);
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            document.getElementById('finalScore').textContent = `${score} ⭐`;
+            document.getElementById('finalCorrect').textContent = `${correctAnswers} / ${QUIZ_DATA.length}`;
+
+            const msg = document.getElementById('resultMessage');
+            if (correctAnswers >= 8) {
+                msg.textContent = "Керемет нәтиже! Сен модульді квадрат теңдеулерді шешудің нағыз чемпионысың! 🏆";
+            } else if (correctAnswers >= 5) {
+                msg.textContent = "Жақсы жұмыс! Тағы бір рет ойнап, 10/10 жинауға тырыс! 💪";
+            } else {
+                msg.textContent = "Ережелерді еске түсіріп, миға шабуылды қайта бастап көр! 📖";
+            }
+        }
+
+        function restartQuiz() {
+            currentIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            document.getElementById('scoreDisplay').textContent = '0';
+
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('gameArea').classList.remove('hidden');
+            loadQuestion(0);
+        }
+
+        function toggleFormulaModal(show) {
+            const modal = document.getElementById('formulaModal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        window.onload = () => {
+            loadQuestion(0);
+        };
+    </script>
+</body>
+</html>
